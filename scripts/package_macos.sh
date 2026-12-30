@@ -51,17 +51,24 @@ echo "[2/5] Generating macOS AppIcon.icns from 1024x1024 studio icon..."
 ICONSET_DIR="${BUILD_DIR}/AppIcon.iconset"
 rm -rf "${ICONSET_DIR}"
 mkdir -p "${ICONSET_DIR}"
-sips -z 16 16     "${ICON_SRC}" --out "${ICONSET_DIR}/icon_16x16.png" >/dev/null
-sips -z 32 32     "${ICON_SRC}" --out "${ICONSET_DIR}/icon_16x16@2x.png" >/dev/null
-sips -z 32 32     "${ICON_SRC}" --out "${ICONSET_DIR}/icon_32x32.png" >/dev/null
-sips -z 64 64     "${ICON_SRC}" --out "${ICONSET_DIR}/icon_32x32@2x.png" >/dev/null
-sips -z 128 128   "${ICON_SRC}" --out "${ICONSET_DIR}/icon_128x128.png" >/dev/null
-sips -z 256 256   "${ICON_SRC}" --out "${ICONSET_DIR}/icon_128x128@2x.png" >/dev/null
-sips -z 256 256   "${ICON_SRC}" --out "${ICONSET_DIR}/icon_256x256.png" >/dev/null
-sips -z 512 512   "${ICON_SRC}" --out "${ICONSET_DIR}/icon_256x256@2x.png" >/dev/null
-sips -z 512 512   "${ICON_SRC}" --out "${ICONSET_DIR}/icon_512x512.png" >/dev/null
-cp "${ICON_SRC}" "${ICONSET_DIR}/icon_512x512@2x.png"
-iconutil -c icns "${ICONSET_DIR}" -o "${BUILD_DIR}/AppIcon.icns"
+sips -z 16 16     "${ICON_SRC}" --out "${ICONSET_DIR}/icp4.png" >/dev/null
+sips -z 32 32     "${ICON_SRC}" --out "${ICONSET_DIR}/icp5.png" >/dev/null
+sips -z 64 64     "${ICON_SRC}" --out "${ICONSET_DIR}/icp6.png" >/dev/null
+sips -z 128 128   "${ICON_SRC}" --out "${ICONSET_DIR}/ic07.png" >/dev/null
+sips -z 256 256   "${ICON_SRC}" --out "${ICONSET_DIR}/ic08.png" >/dev/null
+sips -z 512 512   "${ICON_SRC}" --out "${ICONSET_DIR}/ic09.png" >/dev/null
+cp "${ICON_SRC}" "${ICONSET_DIR}/ic10.png"
+python3 - "${ICONSET_DIR}" "${BUILD_DIR}/AppIcon.icns" <<'PY'
+import os, struct, sys
+src_dir, out_path = sys.argv[1], sys.argv[2]
+chunks = []
+for tag in [b'icp4', b'icp5', b'icp6', b'ic07', b'ic08', b'ic09', b'ic10']:
+    data = open(os.path.join(src_dir, tag.decode() + '.png'), 'rb').read()
+    chunks.append(tag + struct.pack('>I', len(data) + 8) + data)
+body = b''.join(chunks)
+with open(out_path, 'wb') as f:
+    f.write(b'icns' + struct.pack('>I', len(body) + 8) + body)
+PY
 
 echo "[3/5] Assembling standalone ${APP_BUNDLE}..."
 rm -rf "${APP_BUNDLE}"
