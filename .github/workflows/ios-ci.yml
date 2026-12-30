@@ -46,6 +46,13 @@ jobs:
           (cd ipa-staging && zip -qry ../dist-ci/ChordPlay-iOS-Unsigned.ipa Payload)
           ls -lh dist-ci/ChordPlay-iOS-Unsigned.ipa
 
+      - name: Upload Installable iOS IPA Artifact (AltStore / SideStore / Sideloadly)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChordPlay-iOS-Unsigned-IPA
+          path: dist-ci/ChordPlay-iOS-Unsigned.ipa
+          retention-days: 30
+
       - name: Build iOS Simulator Unit Test Bundle
         run: |
           xcodebuild \
@@ -54,11 +61,4 @@ jobs:
             -configuration Debug \
             -sdk iphonesimulator \
             CODE_SIGNING_ALLOWED=NO \
-            build-for-testing
-
-      - name: Upload Installable iOS IPA Artifact (AltStore / SideStore / Sideloadly)
-        uses: actions/upload-artifact@v4
-        with:
-          name: ChordPlay-iOS-Unsigned-IPA
-          path: dist-ci/ChordPlay-iOS-Unsigned.ipa
-          retention-days: 30
+            build
