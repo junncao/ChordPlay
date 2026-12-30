@@ -7,20 +7,40 @@ import TunerCore
 /// - Thumb-reachable Bottom Floating Glass Dock & Peripheral-Vision Stage Glow
 public struct MainTunerView: View {
     @ObservedObject public var controller: AudioTunerController
+    private let initialChordSubMode: ChordStudioSubMode
+    private let initialChordRoot: PitchClass
+    private let initialChordQuality: ChordQuality
+    private let initialChordVoicingIndex: Int
+    private let initialChordLabelMode: FretLabelMode
+    private let initialChordCapoFret: Int
     @State private var showInstrumentPicker = false
     @State private var showSettings = false
     @State private var wasInTuneZone = false
     @Namespace private var dockNamespace
 
-    public init(controller: AudioTunerController) {
+    public init(
+        controller: AudioTunerController,
+        initialChordSubMode: ChordStudioSubMode = .library,
+        initialChordRoot: PitchClass = .c,
+        initialChordQuality: ChordQuality = .major,
+        initialChordVoicingIndex: Int = 0,
+        initialChordLabelMode: FretLabelMode = .fingers,
+        initialChordCapoFret: Int = 0
+    ) {
         self.controller = controller
+        self.initialChordSubMode = initialChordSubMode
+        self.initialChordRoot = initialChordRoot
+        self.initialChordQuality = initialChordQuality
+        self.initialChordVoicingIndex = initialChordVoicingIndex
+        self.initialChordLabelMode = initialChordLabelMode
+        self.initialChordCapoFret = initialChordCapoFret
     }
 
     private var activeCentsForGlow: Double? {
         switch controller.settings.displayMode {
         case .headstock: return controller.snapshot.stringCents
         case .chromatic: return controller.snapshot.chromatic?.cents
-        case .pitchFork: return nil
+        case .chords, .rhythm, .pitchFork: return nil
         }
     }
 
@@ -86,6 +106,18 @@ public struct MainTunerView: View {
                         guitarStage
                     case .chromatic:
                         chromaticStage
+                    case .chords:
+                        ChordMapView(
+                            controller: controller,
+                            initialSubMode: initialChordSubMode,
+                            initialRoot: initialChordRoot,
+                            initialQuality: initialChordQuality,
+                            initialVoicingIndex: initialChordVoicingIndex,
+                            initialLabelMode: initialChordLabelMode,
+                            initialCapoFret: initialChordCapoFret
+                        )
+                    case .rhythm:
+                        RhythmStudioView(controller: controller)
                     case .pitchFork:
                         PitchForkView(controller: controller)
                     }
@@ -386,10 +418,10 @@ public struct MainTunerView: View {
         }
     }
 
-    // MARK: - Floating Bottom Glass Tab Dock (Thumb-Reachable Ergonomics)
+    // MARK: - Floating Bottom Glass Tab Dock (5-Tab Thumb-Reachable Studio Ergonomics)
 
     private var bottomGlassDock: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3) {
             ForEach(TunerDisplayMode.allCases) { mode in
                 let isSelected = controller.settings.displayMode == mode
                 Button {
@@ -398,14 +430,15 @@ public struct MainTunerView: View {
                         controller.settings.displayMode = mode
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    VStack(spacing: 2.5) {
                         Image(systemName: dockIcon(for: mode))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 13.5, weight: .semibold))
                         Text(mode.rawValue)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
+                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                            .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 7)
                     .background {
                         if isSelected {
                             Capsule()
@@ -428,13 +461,15 @@ public struct MainTunerView: View {
                 .overlay(Capsule().stroke(StudioTheme.hardwareStroke, lineWidth: 1))
                 .shadow(color: .black.opacity(0.55), radius: 14, y: 6)
         )
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 14)
     }
 
     private func dockIcon(for mode: TunerDisplayMode) -> String {
         switch mode {
         case .headstock: return "guitars"
         case .chromatic: return "gauge.with.dots.needle.50percent"
+        case .chords: return "rectangle.grid.3x2.fill"
+        case .rhythm: return "metronome.fill"
         case .pitchFork: return "tuningfork"
         }
     }

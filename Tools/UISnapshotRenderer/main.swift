@@ -190,5 +190,136 @@ struct SnapshotMain {
             let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true, isPitchForkPlaying: true)
             renderView(MainTunerView(controller: ctrl), to: outDir.appendingPathComponent("05_pitch_fork.png"))
         }
+
+        // 6. Chords Fretboard Map: C Major — Pos 1 Open (Frets 0-4, Finger Numbers + Ghost Map)
+        do {
+            var s = TunerSettings()
+            s.displayMode = .chords
+            let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true)
+            renderView(
+                MainTunerView(controller: ctrl, initialChordRoot: .c, initialChordQuality: .major, initialChordVoicingIndex: 0, initialChordLabelMode: .fingers),
+                to: outDir.appendingPathComponent("06_chords_c_open.png")
+            )
+        }
+
+        // 7. Chords Fretboard Map: C Major — Swiped Left to Pos 4 (E-Shape Barre, Frets 8-10)
+        do {
+            var s = TunerSettings()
+            s.displayMode = .chords
+            let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true)
+            renderView(
+                MainTunerView(controller: ctrl, initialChordRoot: .c, initialChordQuality: .major, initialChordVoicingIndex: 3, initialChordLabelMode: .fingers),
+                to: outDir.appendingPathComponent("07_chords_c_barre_pos4.png")
+            )
+        }
+
+        // 8. Chords Fretboard Map: F Major — Pos 1 (1st-Fret Full Barre, Notes Mode)
+        do {
+            var s = TunerSettings()
+            s.displayMode = .chords
+            let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true)
+            renderView(
+                MainTunerView(controller: ctrl, initialChordRoot: .f, initialChordQuality: .major, initialChordVoicingIndex: 0, initialChordLabelMode: .notes),
+                to: outDir.appendingPathComponent("08_chords_f_barre_notes.png")
+            )
+        }
+
+        // 9. Chords Fretboard Map: Am7 — Pos 2 (5th-Fret Em7 Barre, Intervals Mode)
+        do {
+            var s = TunerSettings()
+            s.displayMode = .chords
+            let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true)
+            renderView(
+                MainTunerView(controller: ctrl, initialChordRoot: .a, initialChordQuality: .minor7, initialChordVoicingIndex: 1, initialChordLabelMode: .intervals),
+                to: outDir.appendingPathComponent("09_chords_am7_intervals.png")
+            )
+        }
+
+        // 10. Chords + Smart Capo: Eb Major with Capo 1 → Play D Shape (Metallic Capo Clamp on Fret 1)
+        do {
+            var s = TunerSettings()
+            s.displayMode = .chords
+            let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true)
+            renderView(
+                MainTunerView(
+                    controller: ctrl,
+                    initialChordSubMode: .library,
+                    initialChordRoot: .eFlat,
+                    initialChordQuality: .major,
+                    initialChordVoicingIndex: 0,
+                    initialChordLabelMode: .fingers,
+                    initialChordCapoFret: 1
+                ),
+                to: outDir.appendingPathComponent("10_chords_capo.png")
+            )
+        }
+
+        // 11. Reverse Chord Analyzer: Tap-Any-Fret Decoding C/G (332010) + Enharmonic Aliases
+        do {
+            var s = TunerSettings()
+            s.displayMode = .chords
+            let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true)
+            renderView(
+                MainTunerView(
+                    controller: ctrl,
+                    initialChordSubMode: .reverse,
+                    initialChordRoot: .c,
+                    initialChordQuality: .major
+                ),
+                to: outDir.appendingPathComponent("11_chords_reverse.png")
+            )
+        }
+
+        // 12. Dual-Layer Scale + Chord-Tone Map: A Minor Pentatonic Box 1 + Am7 Target Tones
+        do {
+            var s = TunerSettings()
+            s.displayMode = .chords
+            let ctrl = AudioTunerController.preview(settings: s, snapshot: .idle, isRunning: true)
+            renderView(
+                MainTunerView(
+                    controller: ctrl,
+                    initialChordSubMode: .scales,
+                    initialChordRoot: .a,
+                    initialChordQuality: .minor
+                ),
+                to: outDir.appendingPathComponent("12_chords_scales.png")
+            )
+        }
+
+        // 13. Rhythm Studio: Active 100 BPM Rock Groove + Pop Anthem 4-Bar Looper + Speed Trainer
+        do {
+            var s = TunerSettings()
+            s.displayMode = .rhythm
+            var rCfg = RhythmAudioEngine.Configuration()
+            rCfg.bpm = 100
+            rCfg.groove = .rock
+            rCfg.timeSignature = .fourFour
+            rCfg.subdivision = .eighth
+            rCfg.enableChordLooper = true
+            rCfg.speedTrainerEnabled = true
+            rCfg.speedStepBPM = 5
+            rCfg.speedBarsPerStep = 4
+            rCfg.speedTargetBPM = 130
+            let rSnap = RhythmSnapshot(
+                isPlaying: true,
+                bpm: 100,
+                currentBeat: 0,
+                currentBar: 0,
+                activeProgressionIndex: 0,
+                beatsPerBar: 4,
+                pulseNonce: 1
+            )
+            let ctrl = AudioTunerController.preview(
+                settings: s,
+                snapshot: .idle,
+                isRunning: true,
+                rhythmSnapshot: rSnap,
+                rhythmConfig: rCfg
+            )
+            renderView(
+                MainTunerView(controller: ctrl),
+                to: outDir.appendingPathComponent("13_rhythm_studio.png")
+            )
+        }
     }
 }

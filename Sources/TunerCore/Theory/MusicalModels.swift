@@ -110,11 +110,13 @@ public enum TunerAccuracyMode: String, CaseIterable, Identifiable, Codable, Send
     }
 }
 
-/// High-level tuning interface mode.
+/// High-level application interface tabs (5 compact native-style studio tabs).
 public enum TunerDisplayMode: String, CaseIterable, Identifiable, Codable, Sendable {
     case headstock = "Guitar"
-    case chromatic = "Chromatic"
-    case pitchFork = "Pitch Fork"
+    case chromatic = "Chroma"
+    case chords = "Chords"
+    case rhythm = "Beat"
+    case pitchFork = "Fork"
 
     public var id: String { rawValue }
 }

@@ -86,15 +86,37 @@ public struct TunerSettingsSheet: View {
                     Toggle("Peterson Digital Strobe Band (±0.1¢)", isOn: $settings.showStrobeBand)
                 }
 
-                // DSP Audio Processing
-                Section("Audio & Noise Suppression") {
+                // DSP Audio Processing & Studio Ergonomics
+                Section("Audio, Power & Ergonomics") {
                     Toggle("Adaptive Noise Gate", isOn: $settings.adaptiveNoiseSuppression)
-                    Text("Automatically tracks ambient room noise floor while keeping iOS AVAudioSession in .measurement mode for uncolored Low-E response.")
+                    Toggle("Playback Echo Guard", isOn: $settings.playbackEchoGuard)
+                    #if os(iOS)
+                    Toggle("Keep Screen Awake", isOn: $settings.keepScreenAwake)
+                    #endif
+                    Text("Keeps iOS AVAudioSession in .measurement mode for uncolored Low-E response, suppresses speaker-to-mic echo during strums & beats, and sleeps FFT DSP on non-tuner tabs.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+
+                Section {
+                    Button(role: .destructive) {
+                        HapticsEngine.selection()
+                        settings = TunerSettings()
+                    } label: {
+                        HStack {
+                            Spacer()
+                            Text("Reset All Settings to Defaults")
+                                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            Spacer()
+                        }
+                    }
+                } footer: {
+                    Text("ChordPlay Studio · 48 kHz Hybrid MPM/YIN/SWIPE' DSP · 228 Chords · 600 Scale Boxes")
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, 4)
+                }
             }
-            .navigationTitle("Tuner Settings")
+            .navigationTitle("Studio Settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

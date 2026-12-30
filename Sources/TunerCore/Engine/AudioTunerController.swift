@@ -27,12 +27,63 @@ public final class AudioTunerController: ObservableObject {
     @Published public private(set) var engineErrorMessage: String?
     @Published public private(set) var isPitchForkPlaying: Bool = false
     @Published public var pitchForkMidiNote: Int = 69 // A4 default
+
+    // MARK: - Rhythm Studio State (Sample-Accurate Metronome + Drum Grooves + Chord Looper)
+    @Published public var rhythmConfig = RhythmAudioEngine.Configuration() {
+        didSet {
+            rhythmEngine.updateConfiguration(rhythmConfig)
+            if !rhythmSnapshot.isPlaying {
+                rhythmSnapshot = RhythmSnapshot(
+                    isPlaying: false,
+                    bpm: rhythmConfig.bpm,
+                    currentBeat: 0,
+                    currentBar: 0,
+                    activeProgressionIndex: 0,
+                    beatsPerBar: rhythmConfig.timeSignature.beatsPerBar,
+                    pulseNonce: rhythmSnapshot.pulseNonce
+                )
+            }
+            persistRhythmStateIfNeeded()
+        }
+    }
+    @Published public var selectedProgression: ChordProgressionPreset = .popAnthem {
+        didSet {
+            rhythmConfig.progressionCount = selectedProgression.steps.count
+            rebuildLooperFrequencies()
+            persistRhythmStateIfNeeded()
+        }
+    }
+    @Published public var progressionKey: PitchClass = .c {
+        didSet {
+            rebuildLooperFrequencies()
+            persistRhythmStateIfNeeded()
+        }
+    }
+    @Published public private(set) var rhythmSnapshot: RhythmSnapshot = .idle
+
+    // MARK: - Commercial Persistence, Favorites, Custom Song Looper & Cross-Tab Navigation
+    @Published public private(set) var favoriteChords: [ChordDefinition] = StudioPersistenceStore.defaultFavoriteChords
+    @Published public private(set) var customProgression: ChordProgressionPreset
+    @Published public var pendingChordNavigation: ChordDefinition?
+
+    /// All built-in backing progressions plus the user's editable custom 4-bar song progression.
+    public var allProgressions: [ChordProgressionPreset] {
+        ChordProgressionPreset.all + [customProgression]
+    }
+
     /// True when constructed via `.preview(...)` for SwiftUI previews or headless screenshot rendering.
     public let isPreviewInstance: Bool
 
+    private let persistence: StudioPersistenceStore
     private let audioEngine = AVAudioEngine()
     private let synth = ReferenceToneSynth()
+    private let rhythmEngine = RhythmAudioEngine()
     private var sourceNode: AVAudioSourceNode?
+    private let looperBank = LooperChordBank()
+    private let audioGate = AudioGateController()
+    private var tapTempoTimestamps: [TimeInterval] = []
+    private var pulseCounter: UInt64 = 0
+    private var isBootstrapping: Bool = true
 
     // Dedicated DSP processing queue (never runs heavy math on UI thread or CoreAudio IO thread)
     private let dspQueue = DispatchQueue(label: "com.chordplay.tuner.dsp", qos: .userInteractive)
@@ -41,10 +92,45 @@ public final class AudioTunerController: ObservableObject {
     private var interruptionObserver: NSObjectProtocol?
     private var routeChangeObserver: NSObjectProtocol?
 
-    public init(settings: TunerSettings = TunerSettings(), isPreview: Bool = false) {
-        self.settings = settings
+    public init(
+        settings: TunerSettings? = nil,
+        isPreview: Bool = false,
+        persistence: StudioPersistenceStore = .shared
+    ) {
+        self.persistence = persistence
         self.isPreviewInstance = isPreview
-        self.dspWorker.updateSettings(settings)
+
+        let resolvedSettings = settings ?? (isPreview ? TunerSettings() : persistence.loadSettings())
+        self.settings = resolvedSettings
+
+        let savedCustomSteps = isPreview ? StudioPersistenceStore.defaultCustomSteps : persistence.loadCustomProgressionSteps()
+        let customPreset = Self.makeCustomPreset(steps: savedCustomSteps)
+        self.customProgression = customPreset
+
+        if !isPreview {
+            self.favoriteChords = persistence.loadFavoriteChords()
+            let savedRhythm = persistence.loadRhythmState()
+            var cfg = RhythmAudioEngine.Configuration()
+            cfg.bpm = savedRhythm.bpm
+            cfg.timeSignature = savedRhythm.timeSignature
+            cfg.subdivision = savedRhythm.subdivision
+            cfg.groove = savedRhythm.groove
+            cfg.enableChordLooper = savedRhythm.enableChordLooper
+            cfg.speedTrainerEnabled = savedRhythm.speedTrainerEnabled
+            cfg.speedTargetBPM = savedRhythm.speedTargetBPM
+            cfg.speedStepBPM = savedRhythm.speedStepBPM
+            cfg.speedBarsPerStep = savedRhythm.speedBarsPerStep
+            self.rhythmConfig = cfg
+            self.progressionKey = savedRhythm.progressionKey
+            let allPresets = ChordProgressionPreset.all + [customPreset]
+            self.selectedProgression = allPresets.first(where: { $0.id == savedRhythm.selectedProgressionID }) ?? .popAnthem
+        }
+
+        self.isBootstrapping = false
+        self.dspWorker.updateSettings(resolvedSettings)
+        self.syncAudioGateState()
+        self.rebuildLooperFrequencies()
+        self.wireRhythmCallbacks()
         if !isPreview {
             refreshPermissionStatus()
             registerAudioSessionObservers()
@@ -61,13 +147,17 @@ public final class AudioTunerController: ObservableObject {
         settings: TunerSettings,
         snapshot: TunerSnapshot,
         isRunning: Bool = true,
-        isPitchForkPlaying: Bool = false
+        isPitchForkPlaying: Bool = false,
+        rhythmSnapshot: RhythmSnapshot = .idle,
+        rhythmConfig: RhythmAudioEngine.Configuration = .init()
     ) -> AudioTunerController {
         let c = AudioTunerController(settings: settings, isPreview: true)
         c.snapshot = snapshot
         c.permissionState = .granted
         c.isRunning = isRunning
         c.isPitchForkPlaying = isPitchForkPlaying
+        c.rhythmConfig = rhythmConfig
+        c.rhythmSnapshot = rhythmSnapshot
         return c
     }
 
@@ -186,17 +276,21 @@ public final class AudioTunerController: ObservableObject {
             let sampleRate = inputFormat.sampleRate > 8_000 ? inputFormat.sampleRate : 48_000
 
             synth.updateSampleRate(sampleRate)
+            rhythmEngine.updateSampleRate(sampleRate)
+            rhythmEngine.updateConfiguration(rhythmConfig)
             dspWorker.configure(sampleRate: sampleRate, settings: settings)
 
-            // Attach playback source node for Karplus-Strong plucks, Pitch Fork & Lock Chime
+            // Attach playback source node for Karplus-Strong plucks, Pitch Fork, Lock Chime & Sample-Accurate Rhythm
             if sourceNode == nil {
                 let outputFormat = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
                 let localSynth = self.synth
+                let localRhythm = self.rhythmEngine
                 let node = AVAudioSourceNode(format: outputFormat) { _, _, frameCount, audioBufferList -> OSStatus in
                     let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
                     guard let buffer = abl.first, let mData = buffer.mData else { return noErr }
                     let ptr = mData.assumingMemoryBound(to: Float.self)
                     localSynth.render(into: ptr, frameCount: Int(frameCount))
+                    localRhythm.renderAdditive(into: ptr, frameCount: Int(frameCount))
                     return noErr
                 }
                 audioEngine.attach(node)
@@ -208,12 +302,15 @@ public final class AudioTunerController: ObservableObject {
             inputNode.removeTap(onBus: 0)
             let worker = self.dspWorker
             let queue = self.dspQueue
+            let gate = self.audioGate
             inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in
+                let now = ProcessInfo.processInfo.systemUptime
+                // Skip heavy 4096-pt FFT DSP on non-tuner tabs or during brief speaker-echo blanking windows
+                guard gate.shouldProcessMicAudio(at: now) else { return }
                 guard let channelData = buffer.floatChannelData?[0] else { return }
                 let count = Int(buffer.frameLength)
                 guard count > 0 else { return }
                 let samples = Array(UnsafeBufferPointer(start: channelData, count: count))
-                let now = ProcessInfo.processInfo.systemUptime
 
                 queue.async {
                     if let newSnapshot = worker.ingest(samples: samples, timestamp: now) {
@@ -238,7 +335,17 @@ public final class AudioTunerController: ObservableObject {
         audioEngine.inputNode.removeTap(onBus: 0)
         audioEngine.stop()
         synth.stopPitchFork()
+        rhythmEngine.stop()
         isPitchForkPlaying = false
+        rhythmSnapshot = RhythmSnapshot(
+            isPlaying: false,
+            bpm: rhythmConfig.bpm,
+            currentBeat: 0,
+            currentBar: 0,
+            activeProgressionIndex: 0,
+            beatsPerBar: rhythmConfig.timeSignature.beatsPerBar,
+            pulseNonce: rhythmSnapshot.pulseNonce
+        )
         isRunning = false
     }
 
@@ -250,6 +357,7 @@ public final class AudioTunerController: ObservableObject {
             dspWorker.selectManualString(string)
         }
         let targetHz = string.targetFrequencyHz(a4Hz: settings.a4ReferenceHz, temperament: settings.temperament)
+        triggerPlaybackEchoBlanking(duration: 0.45)
         synth.playPluck(frequencyHz: targetHz)
     }
 
@@ -269,7 +377,163 @@ public final class AudioTunerController: ObservableObject {
 
     public func playStringReference(_ string: InstrumentString) {
         let targetHz = string.targetFrequencyHz(a4Hz: settings.a4ReferenceHz, temperament: settings.temperament)
+        triggerPlaybackEchoBlanking(duration: 0.45)
         synth.playPluck(frequencyHz: targetHz)
+    }
+
+    /// Pluck any single MIDI note (e.g. tapping a fret dot on the interactive horizontal fretboard).
+    public func playMidiNote(_ midiNote: Int) {
+        let hz = NoteMath.frequencyForMidi(
+            midiNote,
+            a4Hz: settings.a4ReferenceHz,
+            temperament: settings.temperament
+        )
+        triggerPlaybackEchoBlanking(duration: 0.35)
+        synth.playPluck(frequencyHz: hz)
+    }
+
+    /// Play a realistic staggered 6-string guitar strum or arpeggio for any custom MIDI note set (e.g. Reverse Analyzer).
+    public func strumMidiNotes(_ midiNotes: [Int], arpeggio: Bool = false) {
+        let freqs = midiNotes.map { midi in
+            NoteMath.frequencyForMidi(
+                midi,
+                a4Hz: settings.a4ReferenceHz,
+                temperament: settings.temperament
+            )
+        }
+        triggerPlaybackEchoBlanking(duration: 0.50)
+        synth.playStrum(
+            frequenciesHz: freqs,
+            staggerSeconds: arpeggio ? 0.115 : 0.026,
+            durationSeconds: arpeggio ? 2.6 : 2.3
+        )
+    }
+
+    /// Play a realistic staggered 6-string guitar strum or arpeggio for a chord voicing (with optional Capo shift).
+    public func strumChord(_ voicing: ChordVoicing, arpeggio: Bool = false, capoShift: Int = 0) {
+        strumMidiNotes(voicing.soundingMidiNotes.map { $0 + capoShift }, arpeggio: arpeggio)
+    }
+
+    /// Play an ascending guitar scale sequence through a box position.
+    public func playScaleNotes(_ midiNotes: [Int]) {
+        let freqs = midiNotes.prefix(8).map { midi in
+            NoteMath.frequencyForMidi(
+                midi,
+                a4Hz: settings.a4ReferenceHz,
+                temperament: settings.temperament
+            )
+        }
+        synth.playStrum(frequenciesHz: freqs, staggerSeconds: 0.145, durationSeconds: 1.6)
+    }
+
+    // MARK: - Rhythm Studio Controls (Metronome / Drum Grooves / Looper / Tap Tempo)
+
+    public func toggleRhythmPlayback() {
+        if rhythmSnapshot.isPlaying {
+            stopRhythm()
+        } else {
+            if !isRunning && !isPreviewInstance {
+                requestMicrophoneAndStart()
+            }
+            rebuildLooperFrequencies()
+            rhythmEngine.updateConfiguration(rhythmConfig)
+            rhythmEngine.start()
+            rhythmSnapshot = RhythmSnapshot(
+                isPlaying: true,
+                bpm: rhythmConfig.bpm,
+                currentBeat: 0,
+                currentBar: 0,
+                activeProgressionIndex: 0,
+                beatsPerBar: rhythmConfig.timeSignature.beatsPerBar,
+                pulseNonce: rhythmSnapshot.pulseNonce
+            )
+            syncAudioGateState()
+        }
+    }
+
+    public func stopRhythm() {
+        rhythmEngine.stop()
+        rhythmSnapshot = RhythmSnapshot(
+            isPlaying: false,
+            bpm: rhythmConfig.bpm,
+            currentBeat: 0,
+            currentBar: 0,
+            activeProgressionIndex: 0,
+            beatsPerBar: rhythmConfig.timeSignature.beatsPerBar,
+            pulseNonce: rhythmSnapshot.pulseNonce
+        )
+        syncAudioGateState()
+    }
+
+    public func registerTapTempo() {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let last = tapTempoTimestamps.last, (now - last) > 2.2 {
+            tapTempoTimestamps.removeAll()
+        }
+        tapTempoTimestamps.append(now)
+        if tapTempoTimestamps.count > 6 {
+            tapTempoTimestamps.removeFirst()
+        }
+        guard tapTempoTimestamps.count >= 2 else { return }
+        var totalDelta = 0.0
+        for i in 1..<tapTempoTimestamps.count {
+            totalDelta += tapTempoTimestamps[i] - tapTempoTimestamps[i - 1]
+        }
+        let avgSec = totalDelta / Double(tapTempoTimestamps.count - 1)
+        guard avgSec > 0.2 else { return }
+        let computedBPM = min(240.0, max(40.0, round(60.0 / avgSec)))
+        rhythmConfig.bpm = computedBPM
+    }
+
+    public func applyProgressionPreset(_ preset: ChordProgressionPreset) {
+        selectedProgression = preset
+        rhythmConfig.bpm = preset.defaultBPM
+        rhythmConfig.groove = preset.defaultGroove
+        rhythmConfig.progressionCount = preset.steps.count
+    }
+
+    private func rebuildLooperFrequencies() {
+        let chords = selectedProgression.chords(inKey: progressionKey)
+        let activePreset = settings.activePreset
+        let a4 = settings.a4ReferenceHz
+        let temp = settings.temperament
+        let freqSets: [[Double]] = chords.map { chord in
+            guard let voicing = ChordVoicingEngine.voicings(for: chord, preset: activePreset).first else {
+                return []
+            }
+            return voicing.soundingMidiNotes.map { NoteMath.frequencyForMidi($0, a4Hz: a4, temperament: temp) }
+        }
+        looperBank.setChords(freqSets)
+    }
+
+    private func wireRhythmCallbacks() {
+        let localSynth = self.synth
+        let bank = self.looperBank
+        rhythmEngine.onDownbeatChordStrum = { progIdx in
+            let freqs = bank.frequencies(at: progIdx)
+            if !freqs.isEmpty {
+                localSynth.playStrum(frequenciesHz: freqs, staggerSeconds: 0.024, durationSeconds: 2.1)
+            }
+        }
+
+        rhythmEngine.onBeatEvent = { [weak self] event in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.pulseCounter &+= 1
+                if abs(self.rhythmConfig.bpm - event.currentBPM) >= 0.5 {
+                    self.rhythmConfig.bpm = event.currentBPM
+                }
+                self.rhythmSnapshot = RhythmSnapshot(
+                    isPlaying: true,
+                    bpm: event.currentBPM,
+                    currentBeat: event.beatIndex,
+                    currentBar: event.barIndex,
+                    activeProgressionIndex: event.progressionIndex,
+                    beatsPerBar: self.rhythmConfig.timeSignature.beatsPerBar,
+                    pulseNonce: self.pulseCounter
+                )
+            }
+        }
     }
 
     public func togglePitchFork(midiNote: Int? = nil) {
@@ -288,6 +552,7 @@ public final class AudioTunerController: ObservableObject {
             synth.startPitchFork(frequencyHz: hz)
             isPitchForkPlaying = true
         }
+        syncAudioGateState()
     }
 
     public func setPitchForkNote(_ midiNote: Int) {
@@ -305,12 +570,109 @@ public final class AudioTunerController: ObservableObject {
     public func stopPitchFork() {
         synth.stopPitchFork()
         isPitchForkPlaying = false
+        syncAudioGateState()
+    }
+
+    // MARK: - Favorite Chords, Custom Progression & Cross-Tab Navigation
+
+    public func isFavoriteChord(_ chord: ChordDefinition) -> Bool {
+        favoriteChords.contains(chord)
+    }
+
+    public func toggleFavoriteChord(_ chord: ChordDefinition) {
+        if let idx = favoriteChords.firstIndex(of: chord) {
+            favoriteChords.remove(at: idx)
+        } else {
+            favoriteChords.insert(chord, at: 0)
+            if favoriteChords.count > 24 {
+                favoriteChords.removeLast()
+            }
+        }
+        if !isPreviewInstance {
+            persistence.saveFavoriteChords(favoriteChords)
+        }
+    }
+
+    /// Update one bar (`0...3`) of the user's editable `"My Song"` 4-bar looper progression.
+    public func updateCustomBar(index: Int, chord: ChordDefinition) {
+        guard index >= 0 && index < 4 else { return }
+        var steps = customProgression.steps
+        let offset = (chord.root.rawValue - progressionKey.rawValue + 12) % 12
+        steps[index] = ProgressionStep(
+            id: index,
+            semitoneOffset: offset,
+            quality: chord.quality,
+            romanLabel: "Bar \(index + 1)"
+        )
+        customProgression = Self.makeCustomPreset(steps: steps)
+        selectedProgression = customProgression
+        if !isPreviewInstance {
+            persistence.saveCustomProgressionSteps(steps)
+        }
+    }
+
+    /// Jump straight from any Looper bar (or shortcut) into the interactive Horizontal Fretboard focused on `chord`.
+    public func openChordInFretboard(_ chord: ChordDefinition) {
+        pendingChordNavigation = chord
+        settings.displayMode = .chords
+    }
+
+    /// Restore all tuner & studio settings to commercial factory defaults.
+    public func resetSettingsToDefaults() {
+        settings = TunerSettings()
+        if !isPreviewInstance {
+            persistence.saveSettings(settings)
+        }
+    }
+
+    private static func makeCustomPreset(steps: [ProgressionStep]) -> ChordProgressionPreset {
+        ChordProgressionPreset(
+            id: "custom-user",
+            name: "My Song",
+            styleTag: "Custom 4-Bar Progression",
+            defaultBPM: 96,
+            defaultGroove: .rock,
+            steps: steps
+        )
     }
 
     // MARK: - Internal
 
+    private func triggerPlaybackEchoBlanking(duration: TimeInterval) {
+        guard settings.playbackEchoGuard else { return }
+        audioGate.blank(until: ProcessInfo.processInfo.systemUptime + duration)
+    }
+
+    private func syncAudioGateState() {
+        let needsMicDSP = (settings.displayMode == .headstock || settings.displayMode == .chromatic)
+        let continuousPlaybackBlock = settings.playbackEchoGuard && (isPitchForkPlaying || rhythmSnapshot.isPlaying)
+        audioGate.setEnabled(needsMicDSP && !continuousPlaybackBlock)
+    }
+
+    private func persistRhythmStateIfNeeded() {
+        guard !isPreviewInstance && !isBootstrapping else { return }
+        let state = SavedRhythmState(
+            bpm: rhythmConfig.bpm,
+            timeSignature: rhythmConfig.timeSignature,
+            subdivision: rhythmConfig.subdivision,
+            groove: rhythmConfig.groove,
+            enableChordLooper: rhythmConfig.enableChordLooper,
+            selectedProgressionID: selectedProgression.id,
+            progressionKey: progressionKey,
+            speedTrainerEnabled: rhythmConfig.speedTrainerEnabled,
+            speedTargetBPM: rhythmConfig.speedTargetBPM,
+            speedStepBPM: rhythmConfig.speedStepBPM,
+            speedBarsPerStep: rhythmConfig.speedBarsPerStep
+        )
+        persistence.saveRhythmState(state)
+    }
+
     private func applySettingsChange() {
+        guard !isBootstrapping else { return }
         let current = settings
+        if !isPreviewInstance {
+            persistence.saveSettings(current)
+        }
         dspQueue.async { [dspWorker] in
             dspWorker.updateSettings(current)
         }
@@ -325,6 +687,8 @@ public final class AudioTunerController: ObservableObject {
         if current.displayMode != .pitchFork && isPitchForkPlaying {
             stopPitchFork()
         }
+        syncAudioGateState()
+        rebuildLooperFrequencies()
     }
 
     private func handleNewSnapshot(_ newSnapshot: TunerSnapshot) {
@@ -332,6 +696,7 @@ public final class AudioTunerController: ObservableObject {
         if newSnapshot.lockEventNonce != lastObservedLockNonce {
             lastObservedLockNonce = newSnapshot.lockEventNonce
             if settings.chimeOnLock {
+                triggerPlaybackEchoBlanking(duration: 0.42)
                 synth.playInTuneChime()
             }
             #if os(iOS)
@@ -341,6 +706,52 @@ public final class AudioTunerController: ObservableObject {
             }
             #endif
         }
+    }
+}
+
+/// Thread-safe audio gate preventing wasted FFT CPU on non-mic tabs and suppressing speaker-to-mic echo self-triggers.
+private final class AudioGateController: @unchecked Sendable {
+    private let lock = NSLock()
+    private var enabled: Bool = true
+    private var blankUntilUptime: TimeInterval = 0
+
+    func setEnabled(_ isEnabled: Bool) {
+        lock.lock()
+        enabled = isEnabled
+        lock.unlock()
+    }
+
+    func blank(until uptime: TimeInterval) {
+        lock.lock()
+        if uptime > blankUntilUptime {
+            blankUntilUptime = uptime
+        }
+        lock.unlock()
+    }
+
+    func shouldProcessMicAudio(at now: TimeInterval) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return enabled && now >= blankUntilUptime
+    }
+}
+
+/// Thread-safe chord frequency table shared between `@MainActor` UI and real-time audio render callbacks.
+private final class LooperChordBank: @unchecked Sendable {
+    private let lock = NSLock()
+    private var chordFreqs: [[Double]] = []
+
+    func setChords(_ sets: [[Double]]) {
+        lock.lock()
+        chordFreqs = sets
+        lock.unlock()
+    }
+
+    func frequencies(at index: Int) -> [Double] {
+        lock.lock()
+        defer { lock.unlock() }
+        guard index >= 0 && index < chordFreqs.count else { return [] }
+        return chordFreqs[index]
     }
 }
 
@@ -482,7 +893,7 @@ public final class DSPStreamWorker: @unchecked Sendable {
                 detector.updateAmbientNoiseProfile(frame: orderedFrame)
             }
             lastFrameWasTonal = (estimate != nil)
-            tracked = tracker.update(estimate: estimate)
+            tracked = tracker.update(estimate: estimate, isDecaying: info.isDecaying)
         } else if info.isInTransientBlanking {
             // Brief pick-attack blanking (~21ms): hold clean state without polluting median filter
             tracked = nil

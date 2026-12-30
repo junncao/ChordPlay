@@ -91,7 +91,9 @@ public final class PitchTracker {
     }
 
     /// Feed a new frame's raw pitch estimate (or `nil` if gated/unvoiced).
-    public func update(estimate: PitchEstimate?) -> TrackedPitch? {
+    /// - Parameter isDecaying: True when signal RMS is falling monotonically (no fresh pluck/energy rise),
+    ///   preventing late-sustain harmonic or mains-hum jumps when a string fades into room noise.
+    public func update(estimate: PitchEstimate?, isDecaying: Bool = false) -> TrackedPitch? {
         guard let est = estimate else {
             missedFrames += 1
             if missedFrames > config.maxHoldFrames {
@@ -111,18 +113,53 @@ public final class PitchTracker {
             return nil
         }
 
-        missedFrames = 0
         let incomingMidi = Self.frequencyToMidi(est.frequencyHz)
+
+        // Decay-tail anti-glitch guard:
+        // 1) While a locked string is decaying (no fresh onset), a sudden jump > 1.5 semitones is a dying-tail artifact.
+        // 2) Even if noise floor ripple makes RMS briefly flat, never let a low-clarity (< 0.88) subharmonic
+        //    (f0/2 = -12st, f0/3 = -19st, f0/4 = -24st) steal lock from an active note without a fresh pluck onset!
+        if let currentMidi = smoothedMidi, abs(incomingMidi - currentMidi) > 1.5 {
+            let drop = currentMidi - incomingMidi
+            let isSubharmonicDrop = (abs(drop - 12.0) < 1.3 || abs(drop - 19.02) < 1.3 || abs(drop - 24.0) < 1.3)
+                && est.clarity < 0.88
+            if isDecaying || isSubharmonicDrop {
+                missedFrames += 1
+                if missedFrames > config.maxHoldFrames {
+                    reset()
+                    return nil
+                }
+                return TrackedPitch(
+                    frequencyHz: Self.midiToFrequency(currentMidi),
+                    rawFrequencyHz: lastRawFreq ?? Self.midiToFrequency(currentMidi),
+                    clarity: lastClarity * 0.85,
+                    stabilityCents: computeStabilityCents(),
+                    inharmonicityB: smoothedInharmonicityB,
+                    isHeld: true
+                )
+            }
+        }
+
+        missedFrames = 0
 
         // Note acquisition hysteresis from silence:
         // High-clarity real notes (>= 0.82) acquire immediately on Frame 1 (0 ms extra latency);
-        // marginal low-clarity frames (< 0.82, typical of room-noise/hum decay tails) require 2 consistent frames.
-        if smoothedMidi == nil && est.clarity < 0.82 {
-            if let pending = pendingAcquireMidi, abs(incomingMidi - pending) <= 1.0 {
+        // marginal low-clarity frames (< 0.82) require 2 consistent frames, and weak mains-hum-zone
+        // detections (< 0.78 clarity in 46–64 Hz) are rejected so dying tails never re-lock onto 50/60 Hz hum.
+        if smoothedMidi == nil {
+            if est.frequencyHz >= 46.0 && est.frequencyHz <= 64.0 && est.clarity < 0.78 {
                 pendingAcquireMidi = nil
-            } else {
-                pendingAcquireMidi = incomingMidi
                 return nil
+            }
+            if est.clarity < 0.82 {
+                if let pending = pendingAcquireMidi, abs(incomingMidi - pending) <= 1.0 {
+                    pendingAcquireMidi = nil
+                } else {
+                    pendingAcquireMidi = incomingMidi
+                    return nil
+                }
+            } else {
+                pendingAcquireMidi = nil
             }
         } else {
             pendingAcquireMidi = nil

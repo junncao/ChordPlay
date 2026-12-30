@@ -18,6 +18,21 @@
 		B00000010000000000000009 /* AudioTunerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000009 /* AudioTunerController.swift */; };
 		B00000010000000000000010 /* StudioTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000010 /* StudioTheme.swift */; };
 		B00000010000000000000029 /* HapticsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000026 /* HapticsEngine.swift */; };
+		B00000010000000000000030 /* ChordModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000027 /* ChordModels.swift */; };
+		B00000010000000000000031 /* ChordVoicingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000028 /* ChordVoicingEngine.swift */; };
+		B00000010000000000000032 /* HorizontalFretboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000029 /* HorizontalFretboardView.swift */; };
+		B00000010000000000000033 /* FretboardMiniMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000030 /* FretboardMiniMapView.swift */; };
+		B00000010000000000000034 /* ChordMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000031 /* ChordMapView.swift */; };
+		B00000010000000000000035 /* ChordVoicingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000032 /* ChordVoicingTests.swift */; };
+		B00000010000000000000036 /* ReverseChordAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000033 /* ReverseChordAnalyzer.swift */; };
+		B00000010000000000000037 /* ScaleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000034 /* ScaleModels.swift */; };
+		B00000010000000000000038 /* RhythmModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000035 /* RhythmModels.swift */; };
+		B00000010000000000000039 /* RhythmAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000036 /* RhythmAudioEngine.swift */; };
+		B00000010000000000000040 /* ReverseFretboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000037 /* ReverseFretboardView.swift */; };
+		B00000010000000000000041 /* ScaleFretboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000038 /* ScaleFretboardView.swift */; };
+		B00000010000000000000042 /* RhythmStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000039 /* RhythmStudioView.swift */; };
+		B00000010000000000000043 /* StudioPracticeSuiteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000040 /* StudioPracticeSuiteTests.swift */; };
+		B00000010000000000000044 /* StudioPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000041 /* StudioPersistence.swift */; };
 		B00000010000000000000011 /* GuitarTunaMeterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000011 /* GuitarTunaMeterView.swift */; };
 		B00000010000000000000012 /* HeadstockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000012 /* HeadstockView.swift */; };
 		B00000010000000000000013 /* SoundcorsetGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000013 /* SoundcorsetGaugeView.swift */; };
@@ -103,6 +118,21 @@
 		F00000010000000000000024 /* TunerStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/TunerCoreTests/TunerStateMachineTests.swift; sourceTree = "<group>"; };
 		F00000010000000000000025 /* StrobeBandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Components/StrobeBandView.swift; sourceTree = "<group>"; };
 		F00000010000000000000026 /* HapticsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Theme/HapticsEngine.swift; sourceTree = "<group>"; };
+		F00000010000000000000027 /* ChordModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Chords/ChordModels.swift; sourceTree = "<group>"; };
+		F00000010000000000000028 /* ChordVoicingEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Chords/ChordVoicingEngine.swift; sourceTree = "<group>"; };
+		F00000010000000000000029 /* HorizontalFretboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Chords/HorizontalFretboardView.swift; sourceTree = "<group>"; };
+		F00000010000000000000030 /* FretboardMiniMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Chords/FretboardMiniMapView.swift; sourceTree = "<group>"; };
+		F00000010000000000000031 /* ChordMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Chords/ChordMapView.swift; sourceTree = "<group>"; };
+		F00000010000000000000032 /* ChordVoicingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/TunerCoreTests/ChordVoicingTests.swift; sourceTree = "<group>"; };
+		F00000010000000000000033 /* ReverseChordAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Chords/ReverseChordAnalyzer.swift; sourceTree = "<group>"; };
+		F00000010000000000000034 /* ScaleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Chords/ScaleModels.swift; sourceTree = "<group>"; };
+		F00000010000000000000035 /* RhythmModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Rhythm/RhythmModels.swift; sourceTree = "<group>"; };
+		F00000010000000000000036 /* RhythmAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Rhythm/RhythmAudioEngine.swift; sourceTree = "<group>"; };
+		F00000010000000000000037 /* ReverseFretboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Chords/ReverseFretboardView.swift; sourceTree = "<group>"; };
+		F00000010000000000000038 /* ScaleFretboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Chords/ScaleFretboardView.swift; sourceTree = "<group>"; };
+		F00000010000000000000039 /* RhythmStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Rhythm/RhythmStudioView.swift; sourceTree = "<group>"; };
+		F00000010000000000000040 /* StudioPracticeSuiteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/TunerCoreTests/StudioPracticeSuiteTests.swift; sourceTree = "<group>"; };
+		F00000010000000000000041 /* StudioPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Engine/StudioPersistence.swift; sourceTree = "<group>"; };
 		P00000010000000000000001 /* ChordPlayTuner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ChordPlayTuner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		P00000010000000000000002 /* libTunerCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libTunerCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		P00000010000000000000003 /* libTunerUI.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libTunerUI.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -175,8 +205,15 @@
 				F00000010000000000000004 /* PitchTracker.swift */,
 				F00000010000000000000005 /* MusicalModels.swift */,
 				F00000010000000000000006 /* InstrumentPresets.swift */,
+				F00000010000000000000027 /* ChordModels.swift */,
+				F00000010000000000000028 /* ChordVoicingEngine.swift */,
+				F00000010000000000000033 /* ReverseChordAnalyzer.swift */,
+				F00000010000000000000034 /* ScaleModels.swift */,
+				F00000010000000000000035 /* RhythmModels.swift */,
+				F00000010000000000000036 /* RhythmAudioEngine.swift */,
 				F00000010000000000000007 /* TunerStateMachine.swift */,
 				F00000010000000000000008 /* ReferenceToneSynth.swift */,
+				F00000010000000000000041 /* StudioPersistence.swift */,
 				F00000010000000000000009 /* AudioTunerController.swift */,
 			);
 			name = TunerCore;
@@ -196,6 +233,12 @@
 				F00000010000000000000016 /* InstrumentPickerSheet.swift */,
 				F00000010000000000000017 /* TunerSettingsSheet.swift */,
 				F00000010000000000000018 /* MainTunerView.swift */,
+				F00000010000000000000029 /* HorizontalFretboardView.swift */,
+				F00000010000000000000030 /* FretboardMiniMapView.swift */,
+				F00000010000000000000031 /* ChordMapView.swift */,
+				F00000010000000000000037 /* ReverseFretboardView.swift */,
+				F00000010000000000000038 /* ScaleFretboardView.swift */,
+				F00000010000000000000039 /* RhythmStudioView.swift */,
 			);
 			name = TunerUI;
 			sourceTree = "<group>";
@@ -206,6 +249,8 @@
 				F00000010000000000000022 /* SyntheticGuitarGenerator.swift */,
 				F00000010000000000000023 /* PitchAccuracyBenchmarkTests.swift */,
 				F00000010000000000000024 /* TunerStateMachineTests.swift */,
+				F00000010000000000000032 /* ChordVoicingTests.swift */,
+				F00000010000000000000040 /* StudioPracticeSuiteTests.swift */,
 			);
 			name = TunerCoreTests;
 			sourceTree = "<group>";
@@ -360,8 +405,15 @@
 				B00000010000000000000004 /* PitchTracker.swift in Sources */,
 				B00000010000000000000005 /* MusicalModels.swift in Sources */,
 				B00000010000000000000006 /* InstrumentPresets.swift in Sources */,
+				B00000010000000000000030 /* ChordModels.swift in Sources */,
+				B00000010000000000000031 /* ChordVoicingEngine.swift in Sources */,
+				B00000010000000000000036 /* ReverseChordAnalyzer.swift in Sources */,
+				B00000010000000000000037 /* ScaleModels.swift in Sources */,
+				B00000010000000000000038 /* RhythmModels.swift in Sources */,
+				B00000010000000000000039 /* RhythmAudioEngine.swift in Sources */,
 				B00000010000000000000007 /* TunerStateMachine.swift in Sources */,
 				B00000010000000000000008 /* ReferenceToneSynth.swift in Sources */,
+				B00000010000000000000044 /* StudioPersistence.swift in Sources */,
 				B00000010000000000000009 /* AudioTunerController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -381,6 +433,12 @@
 				B00000010000000000000016 /* InstrumentPickerSheet.swift in Sources */,
 				B00000010000000000000017 /* TunerSettingsSheet.swift in Sources */,
 				B00000010000000000000018 /* MainTunerView.swift in Sources */,
+				B00000010000000000000032 /* HorizontalFretboardView.swift in Sources */,
+				B00000010000000000000033 /* FretboardMiniMapView.swift in Sources */,
+				B00000010000000000000034 /* ChordMapView.swift in Sources */,
+				B00000010000000000000040 /* ReverseFretboardView.swift in Sources */,
+				B00000010000000000000041 /* ScaleFretboardView.swift in Sources */,
+				B00000010000000000000042 /* RhythmStudioView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -391,6 +449,8 @@
 				B00000010000000000000024 /* SyntheticGuitarGenerator.swift in Sources */,
 				B00000010000000000000025 /* PitchAccuracyBenchmarkTests.swift in Sources */,
 				B00000010000000000000026 /* TunerStateMachineTests.swift in Sources */,
+				B00000010000000000000035 /* ChordVoicingTests.swift in Sources */,
+				B00000010000000000000043 /* StudioPracticeSuiteTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -9,17 +9,19 @@ export CLANG_MODULE_CACHE_PATH="${BUILD_DIR}/clang-cache"
 SWIFT_CACHE="${BUILD_DIR}/swift-cache"
 SDK_PATH="$(xcrun --show-sdk-path)"
 
-echo "[1/4] Building TunerCore (-O)..."
+echo "[1/7] Building TunerCore (-O)..."
 swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
   -emit-module -emit-library -module-name TunerCore \
   -o "${BUILD_DIR}/libTunerCore.dylib" \
   -emit-module-path "${BUILD_DIR}/TunerCore.swiftmodule" \
   "${ROOT_DIR}"/Sources/TunerCore/DSP/*.swift \
   "${ROOT_DIR}"/Sources/TunerCore/Theory/*.swift \
+  "${ROOT_DIR}"/Sources/TunerCore/Chords/*.swift \
+  "${ROOT_DIR}"/Sources/TunerCore/Rhythm/*.swift \
   "${ROOT_DIR}"/Sources/TunerCore/Engine/*.swift \
   -framework Accelerate -framework AVFoundation -framework Combine
 
-echo "[2/4] Building TunerUI (-O)..."
+echo "[2/7] Building TunerUI (-O)..."
 swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
   -emit-module -emit-library -module-name TunerUI \
   -I "${BUILD_DIR}" -L "${BUILD_DIR}" -lTunerCore \
@@ -27,10 +29,12 @@ swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
   -emit-module-path "${BUILD_DIR}/TunerUI.swiftmodule" \
   "${ROOT_DIR}"/Sources/TunerUI/Theme/*.swift \
   "${ROOT_DIR}"/Sources/TunerUI/Components/*.swift \
+  "${ROOT_DIR}"/Sources/TunerUI/Chords/*.swift \
+  "${ROOT_DIR}"/Sources/TunerUI/Rhythm/*.swift \
   "${ROOT_DIR}"/Sources/TunerUI/Views/*.swift \
   -framework SwiftUI -framework Combine
 
-echo "[3/4] Building macOS Live Preview & iOS App type-check..."
+echo "[3/7] Building macOS Live Preview & iOS App type-check..."
 swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O -parse-as-library \
   -I "${BUILD_DIR}" -L "${BUILD_DIR}" -lTunerCore -lTunerUI \
   -Xlinker -rpath -Xlinker "${BUILD_DIR}" \
@@ -44,7 +48,7 @@ swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O -parse-as-libra
   "${ROOT_DIR}/iOSApp/ChordPlayTunerApp.swift" \
   -framework SwiftUI
 
-echo "[4/5] Building & Running Commercial-Grade DSP Accuracy Benchmarks..."
+echo "[4/7] Building & Running Commercial-Grade DSP Accuracy Benchmarks..."
 swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
   -I "${BUILD_DIR}" -L "${BUILD_DIR}" -lTunerCore \
   -Xlinker -rpath -Xlinker "${BUILD_DIR}" \
@@ -54,7 +58,7 @@ swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
 
 "${BUILD_DIR}/tuner_benchmark"
 
-echo "[5/5] Building & Running SOTA Torture Benchmarks (Inharmonicity / 0 dB SNR / Bleed)..."
+echo "[5/7] Building & Running SOTA Torture Benchmarks (Inharmonicity / 0 dB SNR / Bleed)..."
 swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
   -I "${BUILD_DIR}" -L "${BUILD_DIR}" -lTunerCore \
   -Xlinker -rpath -Xlinker "${BUILD_DIR}" \
@@ -63,3 +67,21 @@ swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
   -o "${BUILD_DIR}/torture_benchmark"
 
 "${BUILD_DIR}/torture_benchmark"
+
+echo "[6/7] Building & Running 228-Chord CAGED & Alternate Tuning Verification..."
+swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
+  -I "${BUILD_DIR}" -L "${BUILD_DIR}" -lTunerCore \
+  -Xlinker -rpath -Xlinker "${BUILD_DIR}" \
+  "${ROOT_DIR}/Tools/ChordBenchmark/main.swift" \
+  -o "${BUILD_DIR}/chord_benchmark"
+
+"${BUILD_DIR}/chord_benchmark"
+
+echo "[7/7] Building & Running Studio Practice Suite Benchmarks (Reverse / Capo / Scales / Rhythm)..."
+swiftc -module-cache-path "${SWIFT_CACHE}" -sdk "${SDK_PATH}" -O \
+  -I "${BUILD_DIR}" -L "${BUILD_DIR}" -lTunerCore \
+  -Xlinker -rpath -Xlinker "${BUILD_DIR}" \
+  "${ROOT_DIR}/Tools/StudioSuiteBenchmark/main.swift" \
+  -o "${BUILD_DIR}/studio_suite_benchmark"
+
+"${BUILD_DIR}/studio_suite_benchmark"

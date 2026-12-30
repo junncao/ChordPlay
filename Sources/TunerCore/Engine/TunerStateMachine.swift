@@ -22,10 +22,34 @@ public struct TunerSettings: Codable, Equatable, Sendable {
     public var hapticOnLock: Bool = true
     /// Show Peterson-style real-time digital strobe band inside Chromatic mode.
     public var showStrobeBand: Bool = true
+    /// Keep the iOS display awake during active tuning & practice sessions.
+    public var keepScreenAwake: Bool = true
+    /// Gate microphone DSP briefly during speaker playback (plucks, chimes, drum grooves) to prevent echo self-triggering.
+    public var playbackEchoGuard: Bool = true
     /// Selected instrument tuning preset ID.
     public var selectedPresetID: String = InstrumentPresets.guitarStandard.id
 
     public init() {}
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        displayMode = try c.decodeIfPresent(TunerDisplayMode.self, forKey: .displayMode) ?? .headstock
+        a4ReferenceHz = try c.decodeIfPresent(Double.self, forKey: .a4ReferenceHz) ?? 440.0
+        accuracyMode = try c.decodeIfPresent(TunerAccuracyMode.self, forKey: .accuracyMode) ?? .pro
+        noteNamingStyle = try c.decodeIfPresent(NoteNamingStyle.self, forKey: .noteNamingStyle) ?? .sharp
+        temperament = try c.decodeIfPresent(Temperament.self, forKey: .temperament) ?? .equal12TET
+        transposition = try c.decodeIfPresent(TranspositionPreset.self, forKey: .transposition) ?? .concertC
+        isAutoStringMode = try c.decodeIfPresent(Bool.self, forKey: .isAutoStringMode) ?? true
+        isLeftHanded = try c.decodeIfPresent(Bool.self, forKey: .isLeftHanded) ?? false
+        preferSixInLineForGuitar = try c.decodeIfPresent(Bool.self, forKey: .preferSixInLineForGuitar) ?? false
+        adaptiveNoiseSuppression = try c.decodeIfPresent(Bool.self, forKey: .adaptiveNoiseSuppression) ?? true
+        chimeOnLock = try c.decodeIfPresent(Bool.self, forKey: .chimeOnLock) ?? true
+        hapticOnLock = try c.decodeIfPresent(Bool.self, forKey: .hapticOnLock) ?? true
+        showStrobeBand = try c.decodeIfPresent(Bool.self, forKey: .showStrobeBand) ?? true
+        keepScreenAwake = try c.decodeIfPresent(Bool.self, forKey: .keepScreenAwake) ?? true
+        playbackEchoGuard = try c.decodeIfPresent(Bool.self, forKey: .playbackEchoGuard) ?? true
+        selectedPresetID = try c.decodeIfPresent(String.self, forKey: .selectedPresetID) ?? InstrumentPresets.guitarStandard.id
+    }
 
     public var activePreset: TuningPreset {
         InstrumentPresets.all.first(where: { $0.id == selectedPresetID }) ?? InstrumentPresets.guitarStandard

@@ -1,0 +1,64 @@
+name: ChordPlay iOS Build & IPA Package
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-package-ios:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Xcode project & Info.plist
+        run: |
+          plutil -lint ChordPlayTuner.xcodeproj/project.pbxproj
+          plutil -lint iOSApp/Info.plist
+
+      - name: Run 7-Stage Commercial DSP, Chord & Studio Benchmarks
+        run: |
+          chmod +x scripts/run_benchmarks.sh
+          ./scripts/run_benchmarks.sh
+
+      - name: Build iOS Device App (arm64 Release, Unsigned for Sideloading)
+        run: |
+          xcodebuild \
+            -project ChordPlayTuner.xcodeproj \
+            -target ChordPlayTuner \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build-ios-device" \
+            build
+
+      - name: Package ChordPlay-iOS-Unsigned.ipa
+        run: |
+          mkdir -p ipa-staging/Payload dist-ci
+          cp -R build-ios-device/ChordPlayTuner.app ipa-staging/Payload/
+          (cd ipa-staging && zip -qry ../dist-ci/ChordPlay-iOS-Unsigned.ipa Payload)
+          ls -lh dist-ci/ChordPlay-iOS-Unsigned.ipa
+
+      - name: Build iOS Simulator Unit Test Bundle
+        run: |
+          xcodebuild \
+            -project ChordPlayTuner.xcodeproj \
+            -target ChordPlayTunerTests \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            CODE_SIGNING_ALLOWED=NO \
+            build-for-testing
+
+      - name: Upload Installable iOS IPA Artifact (AltStore / SideStore / Sideloadly)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChordPlay-iOS-Unsigned-IPA
+          path: dist-ci/ChordPlay-iOS-Unsigned.ipa
+          retention-days: 30

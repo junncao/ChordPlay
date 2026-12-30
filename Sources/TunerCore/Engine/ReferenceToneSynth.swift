@@ -2,10 +2,19 @@ import Foundation
 import AVFoundation
 
 /// Real-time audio synthesizer providing:
-/// 1. Karplus-Strong realistic acoustic guitar pluck (GuitarTuna manual peg tap)
+/// 1. 6-Voice Polyphonic Karplus-Strong acoustic guitar engine (single plucks, realistic staggered chord strums & arpeggios!)
 /// 2. Warm harmonic Pitch Fork / Tone Generator (Soundcorset continuous reference tone)
 /// 3. Pleasant bell-like In-Tune Lock Chime (GuitarTuna confirmation sound)
 public final class ReferenceToneSynth: @unchecked Sendable {
+    private struct PluckVoice {
+        var buffer: [Float] = []
+        var index: Int = 0
+        var delaySamplesBeforeStart: Int = 0
+        var activeSamplesRemaining: Int = 0
+        var damping: Float = 0.996
+        var gain: Double = 0.36
+    }
+
     private let lock = NSLock()
     private var sampleRate: Double = 48_000
 
@@ -15,13 +24,11 @@ public final class ReferenceToneSynth: @unchecked Sendable {
     private var pitchForkPhase: Double = 0.0
     private var pitchForkGain: Double = 0.0
 
-    // Karplus-Strong plucked string delay line
-    private var ksBuffer: [Float] = []
-    private var ksIndex: Int = 0
-    private var ksActiveSamplesRemaining: Int = 0
-    private var ksDamping: Float = 0.996
+    // Polyphonic Karplus-Strong voices (up to 8 concurrent strings for smooth chord strums & overlapping taps)
+    private var voices: [PluckVoice] = []
+    private let maxVoices = 8
 
-    // In-Tune Chime state (dual harmonic bell ping: E5 + B5 / A5 shimmer)
+    // In-Tune Chime state (dual harmonic bell ping)
     private var chimeSamplesElapsed: Int = 0
     private var chimeTotalSamples: Int = 0
     private var chimeActive: Bool = false
@@ -51,32 +58,39 @@ public final class ReferenceToneSynth: @unchecked Sendable {
         pitchForkActive = false
     }
 
-    /// Trigger a realistic Karplus-Strong plucked string reference sound (GuitarTuna peg tap).
+    /// Trigger a single realistic Karplus-Strong plucked string note (GuitarTuna peg tap or fretboard dot tap).
     public func playPluck(frequencyHz: Double, durationSeconds: Double = 2.0) {
         lock.lock()
         defer { lock.unlock() }
+        let v = makeVoice(frequencyHz: frequencyHz, delaySeconds: 0.0, durationSeconds: durationSeconds, gain: 0.42)
+        appendVoice(v)
+    }
 
-        let freq = max(35.0, min(2_000.0, frequencyHz))
-        let delayLen = max(16, Int(round(sampleRate / freq)))
-        var buf = [Float](repeating: 0, count: delayLen)
+    /// Trigger a realistic multi-string acoustic guitar strum or arpeggio!
+    /// - Parameters:
+    ///   - frequenciesHz: Sounding string frequencies ordered bass -> treble.
+    ///   - staggerSeconds: Inter-string delay (~0.026s for natural downstroke strum, ~0.115s for arpeggio).
+    public func playStrum(
+        frequenciesHz: [Double],
+        staggerSeconds: Double = 0.026,
+        durationSeconds: Double = 2.4
+    ) {
+        guard !frequenciesHz.isEmpty else { return }
+        lock.lock()
+        defer { lock.unlock() }
 
-        // Warm acoustic pluck excitation: filtered noise burst + subtle fundamental sine seed
-        var prev: Float = 0
-        for i in 0..<delayLen {
-            let white = Float.random(in: -1.0...1.0)
-            let filtered = 0.55 * white + 0.45 * prev
-            prev = filtered
-            let phase = 2.0 * Double.pi * Double(i) / Double(delayLen)
-            buf[i] = 0.65 * filtered + 0.35 * Float(sin(phase))
+        // Clear older chord voices cleanly so rapid re-strums never muddy together
+        voices.removeAll(keepingCapacity: true)
+        let perVoiceGain = min(0.32, 0.78 / sqrt(Double(frequenciesHz.count)))
+        for (idx, hz) in frequenciesHz.prefix(maxVoices).enumerated() {
+            let v = makeVoice(
+                frequencyHz: hz,
+                delaySeconds: Double(idx) * staggerSeconds,
+                durationSeconds: durationSeconds,
+                gain: perVoiceGain
+            )
+            voices.append(v)
         }
-        // Remove DC from excitation burst
-        let mean = buf.reduce(0, +) / Float(delayLen)
-        for i in 0..<delayLen { buf[i] -= mean }
-
-        ksBuffer = buf
-        ksIndex = 0
-        ksActiveSamplesRemaining = Int(sampleRate * durationSeconds)
-        ksDamping = freq < 140 ? 0.9975 : 0.9955
     }
 
     /// Trigger the GuitarTuna-style pleasant "In Tune!" confirmation chime.
@@ -88,7 +102,7 @@ public final class ReferenceToneSynth: @unchecked Sendable {
         chimeActive = true
     }
 
-    /// Render interleaved/mono float frames on the real-time audio render thread.
+    /// Render mono float frames on the real-time audio render thread.
     public func render(into output: UnsafeMutablePointer<Float>, frameCount: Int) {
         lock.lock()
         defer { lock.unlock() }
@@ -99,7 +113,7 @@ public final class ReferenceToneSynth: @unchecked Sendable {
         for i in 0..<frameCount {
             var sample: Double = 0.0
 
-            // 1. Pitch Fork continuous warm tone (fundamental + gentle 2nd & 3rd partials)
+            // 1. Pitch Fork continuous warm tone
             let targetGain = pitchForkActive ? 0.24 : 0.0
             pitchForkGain += (targetGain - pitchForkGain) * 0.0025
             if pitchForkGain > 0.0001 {
@@ -112,24 +126,31 @@ public final class ReferenceToneSynth: @unchecked Sendable {
                 sample += tone * pitchForkGain
             }
 
-            // 2. Karplus-Strong plucked string decay
-            if ksActiveSamplesRemaining > 0 && !ksBuffer.isEmpty {
-                let len = ksBuffer.count
-                let nextIdx = (ksIndex + 1) % len
-                let cur = ksBuffer[ksIndex]
-                let nxt = ksBuffer[nextIdx]
-                let filtered = ksDamping * 0.5 * (cur + nxt)
-                ksBuffer[ksIndex] = filtered
-                ksIndex = nextIdx
-                ksActiveSamplesRemaining -= 1
+            // 2. Polyphonic Karplus-Strong guitar voices
+            for vIdx in voices.indices {
+                if voices[vIdx].delaySamplesBeforeStart > 0 {
+                    voices[vIdx].delaySamplesBeforeStart -= 1
+                    continue
+                }
+                guard voices[vIdx].activeSamplesRemaining > 0 && !voices[vIdx].buffer.isEmpty else {
+                    continue
+                }
+                let len = voices[vIdx].buffer.count
+                let curIdx = voices[vIdx].index
+                let nextIdx = (curIdx + 1) % len
+                let cur = voices[vIdx].buffer[curIdx]
+                let nxt = voices[vIdx].buffer[nextIdx]
+                let filtered = voices[vIdx].damping * 0.5 * (cur + nxt)
+                voices[vIdx].buffer[curIdx] = filtered
+                voices[vIdx].index = nextIdx
+                voices[vIdx].activeSamplesRemaining -= 1
 
-                let fadeOut = ksActiveSamplesRemaining < 2000
-                    ? Double(ksActiveSamplesRemaining) / 2000.0
-                    : 1.0
-                sample += Double(cur) * 0.42 * fadeOut
+                let rem = voices[vIdx].activeSamplesRemaining
+                let fadeOut = rem < 2400 ? Double(rem) / 2400.0 : 1.0
+                sample += Double(cur) * voices[vIdx].gain * fadeOut
             }
 
-            // 3. In-Tune confirmation chime (warm major triad harmonic ping)
+            // 3. In-Tune confirmation chime
             if chimeActive {
                 let t = Double(chimeSamplesElapsed) / sr
                 let env1 = exp(-t * 10.5) * min(1.0, t / 0.006)
@@ -144,8 +165,55 @@ public final class ReferenceToneSynth: @unchecked Sendable {
                 }
             }
 
-            // Soft clip safety
+            // Soft limiter preventing clipping during full 6-string strums
             output[i] = Float(tanh(sample))
         }
+
+        // Prune finished voices outside sample loop
+        if voices.contains(where: { $0.delaySamplesBeforeStart == 0 && $0.activeSamplesRemaining == 0 }) {
+            voices.removeAll { $0.delaySamplesBeforeStart == 0 && $0.activeSamplesRemaining == 0 }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func makeVoice(
+        frequencyHz: Double,
+        delaySeconds: Double,
+        durationSeconds: Double,
+        gain: Double
+    ) -> PluckVoice {
+        let freq = max(35.0, min(2_200.0, frequencyHz))
+        let delayLen = max(16, Int(round(sampleRate / freq)))
+        var buf = [Float](repeating: 0, count: delayLen)
+
+        // Warm phosphor-bronze acoustic string excitation: low-passed burst + subtle fundamental seed
+        var prev: Float = 0
+        for i in 0..<delayLen {
+            let white = Float.random(in: -1.0...1.0)
+            let filtered = 0.50 * white + 0.50 * prev
+            prev = filtered
+            let phase = 2.0 * Double.pi * Double(i) / Double(delayLen)
+            buf[i] = 0.62 * filtered + 0.38 * Float(sin(phase))
+        }
+        let mean = buf.reduce(0, +) / Float(delayLen)
+        for i in 0..<delayLen { buf[i] -= mean }
+
+        let damping: Float = freq < 140 ? 0.9978 : (freq < 260 ? 0.9964 : 0.9952)
+        return PluckVoice(
+            buffer: buf,
+            index: 0,
+            delaySamplesBeforeStart: max(0, Int(sampleRate * delaySeconds)),
+            activeSamplesRemaining: Int(sampleRate * durationSeconds),
+            damping: damping,
+            gain: gain
+        )
+    }
+
+    private func appendVoice(_ voice: PluckVoice) {
+        if voices.count >= maxVoices {
+            voices.removeFirst()
+        }
+        voices.append(voice)
     }
 }
