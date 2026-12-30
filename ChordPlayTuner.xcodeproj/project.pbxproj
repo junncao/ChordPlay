@@ -1,0 +1,602 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00000010000000000000001 /* BiquadFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000001 /* BiquadFilter.swift */; };
+		B00000010000000000000002 /* SignalConditioner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000002 /* SignalConditioner.swift */; };
+		B00000010000000000000003 /* HybridPitchDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000003 /* HybridPitchDetector.swift */; };
+		B00000010000000000000004 /* PitchTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000004 /* PitchTracker.swift */; };
+		B00000010000000000000005 /* MusicalModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000005 /* MusicalModels.swift */; };
+		B00000010000000000000006 /* InstrumentPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000006 /* InstrumentPresets.swift */; };
+		B00000010000000000000007 /* TunerStateMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000007 /* TunerStateMachine.swift */; };
+		B00000010000000000000008 /* ReferenceToneSynth.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000008 /* ReferenceToneSynth.swift */; };
+		B00000010000000000000009 /* AudioTunerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000009 /* AudioTunerController.swift */; };
+		B00000010000000000000010 /* StudioTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000010 /* StudioTheme.swift */; };
+		B00000010000000000000029 /* HapticsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000026 /* HapticsEngine.swift */; };
+		B00000010000000000000011 /* GuitarTunaMeterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000011 /* GuitarTunaMeterView.swift */; };
+		B00000010000000000000012 /* HeadstockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000012 /* HeadstockView.swift */; };
+		B00000010000000000000013 /* SoundcorsetGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000013 /* SoundcorsetGaugeView.swift */; };
+		B00000010000000000000014 /* PitchHistoryChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000014 /* PitchHistoryChartView.swift */; };
+		B00000010000000000000015 /* PitchForkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000015 /* PitchForkView.swift */; };
+		B00000010000000000000016 /* InstrumentPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000016 /* InstrumentPickerSheet.swift */; };
+		B00000010000000000000017 /* TunerSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000017 /* TunerSettingsSheet.swift */; };
+		B00000010000000000000018 /* MainTunerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000018 /* MainTunerView.swift */; };
+		B00000010000000000000028 /* StrobeBandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000025 /* StrobeBandView.swift */; };
+		B00000010000000000000019 /* ChordPlayTunerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000019 /* ChordPlayTunerApp.swift */; };
+		B00000010000000000000020 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000020 /* Assets.xcassets */; };
+		B00000010000000000000021 /* libTunerCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = P00000010000000000000002 /* libTunerCore.a */; };
+		B00000010000000000000022 /* libTunerUI.a in Frameworks */ = {isa = PBXBuildFile; fileRef = P00000010000000000000003 /* libTunerUI.a */; };
+		B00000010000000000000023 /* libTunerCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = P00000010000000000000002 /* libTunerCore.a */; };
+		B00000010000000000000024 /* SyntheticGuitarGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000022 /* SyntheticGuitarGenerator.swift */; };
+		B00000010000000000000025 /* PitchAccuracyBenchmarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000023 /* PitchAccuracyBenchmarkTests.swift */; };
+		B00000010000000000000026 /* TunerStateMachineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000010000000000000024 /* TunerStateMachineTests.swift */; };
+		B00000010000000000000027 /* libTunerCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = P00000010000000000000002 /* libTunerCore.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D00000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = R00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000010000000000000002;
+			remoteInfo = TunerCore;
+		};
+		D00000010000000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = R00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000010000000000000003;
+			remoteInfo = TunerUI;
+		};
+		D00000010000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = R00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000010000000000000002;
+			remoteInfo = TunerCore;
+		};
+		D00000010000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = R00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000010000000000000001;
+			remoteInfo = ChordPlayTuner;
+		};
+		D00000010000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = R00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T00000010000000000000002;
+			remoteInfo = TunerCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		F00000010000000000000001 /* BiquadFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/DSP/BiquadFilter.swift; sourceTree = "<group>"; };
+		F00000010000000000000002 /* SignalConditioner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/DSP/SignalConditioner.swift; sourceTree = "<group>"; };
+		F00000010000000000000003 /* HybridPitchDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/DSP/HybridPitchDetector.swift; sourceTree = "<group>"; };
+		F00000010000000000000004 /* PitchTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/DSP/PitchTracker.swift; sourceTree = "<group>"; };
+		F00000010000000000000005 /* MusicalModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Theory/MusicalModels.swift; sourceTree = "<group>"; };
+		F00000010000000000000006 /* InstrumentPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Theory/InstrumentPresets.swift; sourceTree = "<group>"; };
+		F00000010000000000000007 /* TunerStateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Engine/TunerStateMachine.swift; sourceTree = "<group>"; };
+		F00000010000000000000008 /* ReferenceToneSynth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Engine/ReferenceToneSynth.swift; sourceTree = "<group>"; };
+		F00000010000000000000009 /* AudioTunerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerCore/Engine/AudioTunerController.swift; sourceTree = "<group>"; };
+		F00000010000000000000010 /* StudioTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Theme/StudioTheme.swift; sourceTree = "<group>"; };
+		F00000010000000000000011 /* GuitarTunaMeterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Components/GuitarTunaMeterView.swift; sourceTree = "<group>"; };
+		F00000010000000000000012 /* HeadstockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Components/HeadstockView.swift; sourceTree = "<group>"; };
+		F00000010000000000000013 /* SoundcorsetGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Components/SoundcorsetGaugeView.swift; sourceTree = "<group>"; };
+		F00000010000000000000014 /* PitchHistoryChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Components/PitchHistoryChartView.swift; sourceTree = "<group>"; };
+		F00000010000000000000015 /* PitchForkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Components/PitchForkView.swift; sourceTree = "<group>"; };
+		F00000010000000000000016 /* InstrumentPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Views/InstrumentPickerSheet.swift; sourceTree = "<group>"; };
+		F00000010000000000000017 /* TunerSettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Views/TunerSettingsSheet.swift; sourceTree = "<group>"; };
+		F00000010000000000000018 /* MainTunerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Views/MainTunerView.swift; sourceTree = "<group>"; };
+		F00000010000000000000019 /* ChordPlayTunerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp/ChordPlayTunerApp.swift; sourceTree = "<group>"; };
+		F00000010000000000000020 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iOSApp/Assets.xcassets; sourceTree = "<group>"; };
+		F00000010000000000000021 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = iOSApp/Info.plist; sourceTree = "<group>"; };
+		F00000010000000000000022 /* SyntheticGuitarGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/TunerCoreTests/SyntheticGuitarGenerator.swift; sourceTree = "<group>"; };
+		F00000010000000000000023 /* PitchAccuracyBenchmarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/TunerCoreTests/PitchAccuracyBenchmarkTests.swift; sourceTree = "<group>"; };
+		F00000010000000000000024 /* TunerStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/TunerCoreTests/TunerStateMachineTests.swift; sourceTree = "<group>"; };
+		F00000010000000000000025 /* StrobeBandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Components/StrobeBandView.swift; sourceTree = "<group>"; };
+		F00000010000000000000026 /* HapticsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/TunerUI/Theme/HapticsEngine.swift; sourceTree = "<group>"; };
+		P00000010000000000000001 /* ChordPlayTuner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ChordPlayTuner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		P00000010000000000000002 /* libTunerCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libTunerCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		P00000010000000000000003 /* libTunerUI.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libTunerUI.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		P00000010000000000000004 /* ChordPlayTunerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChordPlayTunerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000021 /* libTunerCore.a in Frameworks */,
+				B00000010000000000000022 /* libTunerUI.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000010000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000010000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000023 /* libTunerCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000010000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000027 /* libTunerCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G00000010000000000000002 /* iOSApp */,
+				G00000010000000000000003 /* TunerCore */,
+				G00000010000000000000004 /* TunerUI */,
+				G00000010000000000000005 /* TunerCoreTests */,
+				G00000010000000000000006 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G00000010000000000000002 /* iOSApp */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000019 /* ChordPlayTunerApp.swift */,
+				F00000010000000000000020 /* Assets.xcassets */,
+				F00000010000000000000021 /* Info.plist */,
+			);
+			name = iOSApp;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000003 /* TunerCore */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000001 /* BiquadFilter.swift */,
+				F00000010000000000000002 /* SignalConditioner.swift */,
+				F00000010000000000000003 /* HybridPitchDetector.swift */,
+				F00000010000000000000004 /* PitchTracker.swift */,
+				F00000010000000000000005 /* MusicalModels.swift */,
+				F00000010000000000000006 /* InstrumentPresets.swift */,
+				F00000010000000000000007 /* TunerStateMachine.swift */,
+				F00000010000000000000008 /* ReferenceToneSynth.swift */,
+				F00000010000000000000009 /* AudioTunerController.swift */,
+			);
+			name = TunerCore;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000004 /* TunerUI */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000010 /* StudioTheme.swift */,
+				F00000010000000000000026 /* HapticsEngine.swift */,
+				F00000010000000000000011 /* GuitarTunaMeterView.swift */,
+				F00000010000000000000012 /* HeadstockView.swift */,
+				F00000010000000000000013 /* SoundcorsetGaugeView.swift */,
+				F00000010000000000000014 /* PitchHistoryChartView.swift */,
+				F00000010000000000000025 /* StrobeBandView.swift */,
+				F00000010000000000000015 /* PitchForkView.swift */,
+				F00000010000000000000016 /* InstrumentPickerSheet.swift */,
+				F00000010000000000000017 /* TunerSettingsSheet.swift */,
+				F00000010000000000000018 /* MainTunerView.swift */,
+			);
+			name = TunerUI;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000005 /* TunerCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				F00000010000000000000022 /* SyntheticGuitarGenerator.swift */,
+				F00000010000000000000023 /* PitchAccuracyBenchmarkTests.swift */,
+				F00000010000000000000024 /* TunerStateMachineTests.swift */,
+			);
+			name = TunerCoreTests;
+			sourceTree = "<group>";
+		};
+		G00000010000000000000006 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				P00000010000000000000001 /* ChordPlayTuner.app */,
+				P00000010000000000000002 /* libTunerCore.a */,
+				P00000010000000000000003 /* libTunerUI.a */,
+				P00000010000000000000004 /* ChordPlayTunerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T00000010000000000000001 /* ChordPlayTuner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000010000000000000002 /* Build configuration list for PBXNativeTarget "ChordPlayTuner" */;
+			buildPhases = (
+				S00000010000000000000001 /* Sources */,
+				A00000010000000000000001 /* Frameworks */,
+				E00000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				X00000010000000000000001 /* PBXTargetDependency */,
+				X00000010000000000000002 /* PBXTargetDependency */,
+			);
+			name = ChordPlayTuner;
+			productName = ChordPlayTuner;
+			productReference = P00000010000000000000001 /* ChordPlayTuner.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T00000010000000000000002 /* TunerCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000010000000000000003 /* Build configuration list for PBXNativeTarget "TunerCore" */;
+			buildPhases = (
+				S00000010000000000000002 /* Sources */,
+				A00000010000000000000002 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TunerCore;
+			productName = TunerCore;
+			productReference = P00000010000000000000002 /* libTunerCore.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		T00000010000000000000003 /* TunerUI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000010000000000000004 /* Build configuration list for PBXNativeTarget "TunerUI" */;
+			buildPhases = (
+				S00000010000000000000003 /* Sources */,
+				A00000010000000000000003 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				X00000010000000000000003 /* PBXTargetDependency */,
+			);
+			name = TunerUI;
+			productName = TunerUI;
+			productReference = P00000010000000000000003 /* libTunerUI.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		T00000010000000000000004 /* ChordPlayTunerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000010000000000000005 /* Build configuration list for PBXNativeTarget "ChordPlayTunerTests" */;
+			buildPhases = (
+				S00000010000000000000004 /* Sources */,
+				A00000010000000000000004 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				X00000010000000000000004 /* PBXTargetDependency */,
+				X00000010000000000000005 /* PBXTargetDependency */,
+			);
+			name = ChordPlayTunerTests;
+			productName = ChordPlayTunerTests;
+			productReference = P00000010000000000000004 /* ChordPlayTunerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		R00000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					T00000010000000000000004 = {
+						TestTargetID = T00000010000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = C00000010000000000000001 /* Build configuration list for PBXProject "ChordPlayTuner" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G00000010000000000000001;
+			productRefGroup = G00000010000000000000006 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T00000010000000000000001 /* ChordPlayTuner */,
+				T00000010000000000000002 /* TunerCore */,
+				T00000010000000000000003 /* TunerUI */,
+				T00000010000000000000004 /* ChordPlayTunerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E00000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000020 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S00000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000019 /* ChordPlayTunerApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S00000010000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000001 /* BiquadFilter.swift in Sources */,
+				B00000010000000000000002 /* SignalConditioner.swift in Sources */,
+				B00000010000000000000003 /* HybridPitchDetector.swift in Sources */,
+				B00000010000000000000004 /* PitchTracker.swift in Sources */,
+				B00000010000000000000005 /* MusicalModels.swift in Sources */,
+				B00000010000000000000006 /* InstrumentPresets.swift in Sources */,
+				B00000010000000000000007 /* TunerStateMachine.swift in Sources */,
+				B00000010000000000000008 /* ReferenceToneSynth.swift in Sources */,
+				B00000010000000000000009 /* AudioTunerController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S00000010000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000010 /* StudioTheme.swift in Sources */,
+				B00000010000000000000029 /* HapticsEngine.swift in Sources */,
+				B00000010000000000000011 /* GuitarTunaMeterView.swift in Sources */,
+				B00000010000000000000012 /* HeadstockView.swift in Sources */,
+				B00000010000000000000013 /* SoundcorsetGaugeView.swift in Sources */,
+				B00000010000000000000014 /* PitchHistoryChartView.swift in Sources */,
+				B00000010000000000000028 /* StrobeBandView.swift in Sources */,
+				B00000010000000000000015 /* PitchForkView.swift in Sources */,
+				B00000010000000000000016 /* InstrumentPickerSheet.swift in Sources */,
+				B00000010000000000000017 /* TunerSettingsSheet.swift in Sources */,
+				B00000010000000000000018 /* MainTunerView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S00000010000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000010000000000000024 /* SyntheticGuitarGenerator.swift in Sources */,
+				B00000010000000000000025 /* PitchAccuracyBenchmarkTests.swift in Sources */,
+				B00000010000000000000026 /* TunerStateMachineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		X00000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000010000000000000002 /* TunerCore */;
+			targetProxy = D00000010000000000000001 /* PBXContainerItemProxy */;
+		};
+		X00000010000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000010000000000000003 /* TunerUI */;
+			targetProxy = D00000010000000000000002 /* PBXContainerItemProxy */;
+		};
+		X00000010000000000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000010000000000000002 /* TunerCore */;
+			targetProxy = D00000010000000000000003 /* PBXContainerItemProxy */;
+		};
+		X00000010000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000010000000000000001 /* ChordPlayTuner */;
+			targetProxy = D00000010000000000000004 /* PBXContainerItemProxy */;
+		};
+		X00000010000000000000005 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T00000010000000000000002 /* TunerCore */;
+			targetProxy = D00000010000000000000005 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		K00000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		K00000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		K00000010000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iOSApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordplay.tuner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		K00000010000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = iOSApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordplay.tuner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		K00000010000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		K00000010000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		K00000010000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		K00000010000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		K00000010000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordplay.tuner.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ChordPlayTuner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ChordPlayTuner";
+			};
+			name = Debug;
+		};
+		K00000010000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chordplay.tuner.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ChordPlayTuner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ChordPlayTuner";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000010000000000000001 /* Build configuration list for PBXProject "ChordPlayTuner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000001 /* Debug */,
+				K00000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000010000000000000002 /* Build configuration list for PBXNativeTarget "ChordPlayTuner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000003 /* Debug */,
+				K00000010000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000010000000000000003 /* Build configuration list for PBXNativeTarget "TunerCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000005 /* Debug */,
+				K00000010000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000010000000000000004 /* Build configuration list for PBXNativeTarget "TunerUI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000007 /* Debug */,
+				K00000010000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000010000000000000005 /* Build configuration list for PBXNativeTarget "ChordPlayTunerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000009 /* Debug */,
+				K00000010000000000000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = R00000010000000000000001 /* Project object */;
+}
